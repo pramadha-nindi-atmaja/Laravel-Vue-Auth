@@ -23,3 +23,10 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 Route::post('login', [AuthController::class, 'login']);
 Route::post('logout', [AuthController::class,'logout'])->name('logout');
 Route::get('subject', [SubjectController::class,'index'])->name('subject.index');
+
+// User subject routes
+Route::middleware('auth:api')->group(function () {
+    Route::get('user/subjects', [SubjectController::class, 'userSubjects'])->name('user.subjects');
+    Route::post('subject/{id}/enroll', [SubjectController::class, 'enroll'])->name('subject.enroll');
+    Route::delete('subject/{id}/unenroll', [SubjectController::class, 'unenroll'])->name('subject.unenroll');
+});
