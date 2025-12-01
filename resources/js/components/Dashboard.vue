@@ -58,7 +58,7 @@
         <div class="flex justify-between items-center">
           <div>
             <h3 class="text-lg leading-6 font-medium text-gray-900">Subject List</h3>
-            <p class="mt-1 max-w-2xl text-sm text-gray-500">Your enrolled subjects.</p>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">Available subjects. Enroll to access course materials.</p>
           </div>
           <button 
             @click="refreshSubjects" 
@@ -94,6 +94,36 @@
                 <p class="text-sm font-medium text-gray-900">{{ item.name }}</p>
                 <p v-if="item.description" class="mt-1 text-sm text-gray-500">{{ item.description }}</p>
               </div>
+              <div class="ml-4">
+                <button 
+                  v-if="!isEnrolled(item.id)"
+                  @click="enrollInSubject(item.id)"
+                  :disabled="enrollingSubject === item.id"
+                  class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+                >
+                  <span v-if="enrollingSubject === item.id" class="mr-1">
+                    <svg class="animate-spin -ml-1 mr-1 h-3 w-3 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  </span>
+                  {{ enrollingSubject === item.id ? 'Enrolling...' : 'Enroll' }}
+                </button>
+                <button 
+                  v-else
+                  @click="unenrollFromSubject(item.id)"
+                  :disabled="unenrollingSubject === item.id"
+                  class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50"
+                >
+                  <span v-if="unenrollingSubject === item.id" class="mr-1">
+                    <svg class="animate-spin -ml-1 mr-1 h-3 w-3 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  </span>
+                  {{ unenrollingSubject === item.id ? 'Unenrolling...' : 'Unenroll' }}
+                </button>
+              </div>
             </div>
           </li>
         </ul>
@@ -114,7 +144,10 @@ export default {
       loading: true,
       error: null,
       subjectsLoading: false,
-      subjectsError: null
+      subjectsError: null,
+      enrollingSubject: null,
+      unenrollingSubject: null,
+      userSubjects: []
     }
   },
   created() {
@@ -124,14 +157,15 @@ export default {
     async initializeDashboard() {
       await Promise.all([
         this.fetchUserData(),
-        this.fetchSubjects()
+        this.fetchSubjects(),
+        this.fetchUserSubjects()
       ])
     },
     async fetchSubjects() {
       try {
         this.subjectsLoading = true
         this.subjectsError = null
-        await this.$store.dispatch('subject/allsubjectFromDatabase')
+        await this.$store.dispatch('subject/fetchSubjects')
       } catch (error) {
         console.error('Error fetching subjects:', error)
         this.subjectsError = 'Failed to load subjects. Please try again.'
@@ -167,16 +201,68 @@ export default {
         this.loading = false
       }
     },
+    async fetchUserSubjects() {
+      try {
+        const token = localStorage.getItem('token')
+        if (!token) {
+          throw new Error('No authentication token found')
+        }
+
+        const response = await axios.get('api/user/subjects', {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        })
+        
+        this.userSubjects = response.data.data
+      } catch (error) {
+        console.error('Error fetching user subjects:', error)
+      }
+    },
+    async enrollInSubject(subjectId) {
+      try {
+        this.enrollingSubject = subjectId
+        await this.$store.dispatch('subject/enrollInSubject', subjectId)
+        // Refresh user subjects
+        await this.fetchUserSubjects()
+        // Show success message
+        this.$toast.success('Successfully enrolled in subject!')
+      } catch (error) {
+        console.error('Error enrolling in subject:', error)
+        this.$toast.error(error.response?.data?.message || 'Failed to enroll in subject')
+      } finally {
+        this.enrollingSubject = null
+      }
+    },
+    async unenrollFromSubject(subjectId) {
+      try {
+        this.unenrollingSubject = subjectId
+        await this.$store.dispatch('subject/unenrollFromSubject', subjectId)
+        // Refresh user subjects
+        await this.fetchUserSubjects()
+        // Show success message
+        this.$toast.success('Successfully unenrolled from subject!')
+      } catch (error) {
+        console.error('Error unenrolling from subject:', error)
+        this.$toast.error(error.response?.data?.message || 'Failed to unenroll from subject')
+      } finally {
+        this.unenrollingSubject = null
+      }
+    },
     refreshSubjects() {
-      this.fetchSubjects()
+      this.initializeDashboard()
     },
     retryFetch() {
       this.fetchUserData()
+    },
+    isEnrolled(subjectId) {
+      return this.userSubjects.some(subject => subject.id === subjectId)
     }
   },
   computed: {
     ...mapGetters({
-      getAllSubjects: 'subject/getSubject'
+      getAllSubjects: 'subject/getSubjects'
     }),
     ...mapState({
       storeLoading: state => state.loading,
