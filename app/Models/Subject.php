@@ -11,5 +11,14 @@ class Subject extends Model
     protected $fillable = [
         'id',
         'name',
+        'description',
     ];
+
+    /**
+     * The users that belong to the subject.
+     */
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'user_subjects');
+    }
 }
