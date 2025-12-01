@@ -166,6 +166,36 @@ export default {
 
         clearError({ commit }) {
             commit('SET_ERROR', null)
+        },
+
+        async enrollInSubject({ commit }, subjectId) {
+            try {
+                commit('SET_LOADING', true)
+                commit('SET_ERROR', null)
+
+                const response = await axios.post(`api/subject/${subjectId}/enroll`)
+                return response.data.data
+            } catch (error) {
+                commit('SET_ERROR', error.response?.data?.message || 'Failed to enroll in subject')
+                throw error
+            } finally {
+                commit('SET_LOADING', false)
+            }
+        },
+
+        async unenrollFromSubject({ commit }, subjectId) {
+            try {
+                commit('SET_LOADING', true)
+                commit('SET_ERROR', null)
+
+                const response = await axios.delete(`api/subject/${subjectId}/unenroll`)
+                return response.data.data
+            } catch (error) {
+                commit('SET_ERROR', error.response?.data?.message || 'Failed to unenroll from subject')
+                throw error
+            } finally {
+                commit('SET_LOADING', false)
+            }
         }
     },
     getters: {
@@ -200,6 +230,11 @@ export default {
             )
         },
         
-        totalPages: state => Math.ceil(state.pagination.total / state.pagination.perPage)
+        totalPages: state => Math.ceil(state.pagination.total / state.pagination.perPage),
+        
+        isEnrolled: (state) => (subjectId) => {
+            // This will be implemented in the component since it requires user data
+            return false
+        }
     }
 }
