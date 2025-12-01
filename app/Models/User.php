@@ -41,4 +41,12 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * The subjects that belong to the user.
+     */
+    public function subjects()
+    {
+        return $this->belongsToMany(Subject::class, 'user_subjects');
+    }
 }
