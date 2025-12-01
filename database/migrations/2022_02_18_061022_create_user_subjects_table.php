@@ -14,9 +14,14 @@ class CreateUserSubjectsTable extends Migration
     public function up()
     {
         Schema::create('user_subjects', function (Blueprint $table) {
-            $table->integer('user_id')->unsigned();
-            $table->integer('subject_id')->unsigned();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('subject_id');
             $table->timestamps();
+            
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('subject_id')->references('id')->on('subjects')->onDelete('cascade');
+            
+            $table->primary(['user_id', 'subject_id']);
         });
     }
 
