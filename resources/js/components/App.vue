@@ -28,6 +28,13 @@
               >
                 Dashboard
               </router-link>
+              <router-link 
+                :to="{ name: 'profile' }" 
+                class="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-green-600 bg-white hover:bg-green-50 transition duration-150"
+                :class="{ 'bg-green-50': $route.name === 'profile' }"
+              >
+                Profile
+              </router-link>
               <button 
                 @click="handleLogout" 
                 class="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition duration-150"
@@ -51,6 +58,8 @@
 </template>
 
 <script>
+import axios from 'axios'
+
 export default {
   name: 'App',
   data() {
@@ -67,7 +76,7 @@ export default {
     async handleLogout() {
       try {
         this.loading = true
-        await axios.post('/api/auth/logout')
+        await axios.post('api/logout')
         localStorage.removeItem('token')
         this.$router.push({ name: 'login' })
       } catch (error) {
@@ -100,4 +109,3 @@ export default {
   }
 }
 </style>
-</script>
