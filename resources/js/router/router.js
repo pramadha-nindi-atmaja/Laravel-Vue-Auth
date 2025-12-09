@@ -3,7 +3,9 @@ import axios from 'axios'
 
 // Lazy-loaded components
 const Login = () => import('../components/Login')
+const Register = () => import('../components/Register')
 const Dashboard = () => import('../components/Dashboard')
+const Profile = () => import('../components/Profile')
 const NotFound = () => import('../components/NotFound')
 
 // Route configurations
@@ -13,12 +15,30 @@ const routes = [
         redirect: { name: 'dashboard' }
     },
     {
+        path: '/register',
+        name: 'register',
+        component: Register,
+        meta: { 
+            guest: true,
+            title: 'Register'
+        }
+    },
+    {
         path: '/dashboard',
         name: 'dashboard',
         component: Dashboard,
         meta: { 
             requiresAuth: true,
             title: 'Dashboard'
+        }
+    },
+    {
+        path: '/profile',
+        name: 'profile',
+        component: Profile,
+        meta: { 
+            requiresAuth: true,
+            title: 'Profile'
         }
     },
     {
