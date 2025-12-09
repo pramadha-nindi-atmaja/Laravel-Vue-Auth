@@ -146,6 +146,14 @@
           </button>
         </div>
       </form>
+      <div class="mt-6 text-center">
+        <p class="text-sm text-gray-600">
+          Don't have an account?
+          <router-link to="/register" class="font-medium text-green-600 hover:text-green-500">
+            Sign up
+          </router-link>
+        </p>
+      </div>
     </div>
   </div>
 </template>
@@ -264,4 +272,3 @@ export default {
   appearance: none;
 }
 </style>
-</script>
