@@ -116,6 +116,23 @@ export default new Vuex.Store({
             }
         },
         
+        async updateProfile({ commit }, profileData) {
+            try {
+                commit('SET_LOADING', true)
+                commit('SET_ERROR', null)
+                
+                const response = await axios.put('api/profile', profileData)
+                commit('SET_USER', response.data.data)
+                
+                return response.data.data
+            } catch (error) {
+                commit('SET_ERROR', error.response?.data?.message || 'Failed to update profile')
+                throw error
+            } finally {
+                commit('SET_LOADING', false)
+            }
+        },
+        
         addNotification({ commit }, notification) {
             commit('ADD_NOTIFICATION', notification)
             if (notification.duration !== 0) {
